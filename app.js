@@ -49,6 +49,7 @@
     pollTimer: null,
     sending: false,
     acking: false,
+    retrying: false,
   };
 
   /* ------------------------------------------------------------ 공통 */
@@ -105,7 +106,7 @@
   class SessionExpired extends Error {}
   class ApiError extends Error {}
 
-  async function api(path, { method = "GET", body, timeout = 15000 } = {}) {
+  async function api(path, { method = "GET", body, timeout = 25000 } = {}) {
     if (!state.session) throw new SessionExpired("no session");
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
@@ -263,6 +264,14 @@
     } catch (error) {
       if (error instanceof SessionExpired) return;
       setSyncNote("연결이 잠시 끊겼어요 · 다시 시도합니다");
+      // Render 무료 인스턴스가 잠들어 있으면 첫 요청이 30~60초 걸린다.
+      if (!state.retrying) {
+        state.retrying = true;
+        setTimeout(() => {
+          state.retrying = false;
+          refresh({ silent: true });
+        }, 6000);
+      }
     }
   }
 
