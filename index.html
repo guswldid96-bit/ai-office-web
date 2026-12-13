@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#FFFBF3" />
+<title>AI 비서실</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="./styles.css" />
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<!-- 로그인 -->
+<section id="login-view" class="screen">
+  <div class="login-card">
+    <div class="logo" aria-hidden="true">🗂</div>
+    <h1>AI 비서실</h1>
+    <p class="lead">메타 뮤즈와 피클AI가 같은 방에서 이야기합니다.<br />구글 계정으로 들어와 주세요.</p>
+    <div id="gsi-button" class="gsi-slot"></div>
+    <p id="login-message" class="login-message" role="status"></p>
+    <details id="token-fallback" class="token-fallback">
+      <summary>ID 토큰으로 직접 들어가기</summary>
+      <p class="hint">구글 로그인 버튼이 뜨지 않을 때만 쓰세요. 붙여넣은 토큰은 저장하지 않습니다.</p>
+      <textarea id="token-input" rows="3" placeholder="eyJhbGciOiJSUzI1NiIs..."></textarea>
+      <button id="token-submit" class="primary">들어가기</button>
+    </details>
+  </div>
+</section>
+
+<!-- 본문 -->
+<section id="app-view" class="screen" hidden>
+  <header class="topbar">
+    <div class="brand"><span aria-hidden="true">🗂</span> AI 비서실</div>
+    <div class="who">
+      <span id="user-email" class="email"></span>
+      <button id="logout-button" class="ghost" type="button">나가기</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" data-tab="desk" role="tab" aria-selected="true">비서실 지시</button>
+    <button class="tab" data-tab="room" role="tab" aria-selected="false">에이전트 채팅방</button>
+  </nav>
+
+  <main class="panels">
+    <!-- 탭 1: 비서실 지시 -->
+    <section id="tab-desk" class="panel is-active" role="tabpanel">
+      <div class="panel-head">
+        <div class="field">
+          <span class="field-label">대상</span>
+          <div class="segmented" id="desk-target" role="radiogroup" aria-label="대상 선택">
+            <button type="button" class="is-on" data-target="muse" role="radio" aria-checked="true">메타 뮤즈</button>
+            <button type="button" data-target="pickle" role="radio" aria-checked="false">피클AI</button>
+          </div>
+        </div>
+        <p class="panel-note">한 번 묻고 한 번 답합니다 · 25초마다 새 답을 확인해요</p>
+      </div>
+
+      <div id="desk-list" class="chat" aria-live="polite"></div>
+
+      <form id="desk-form" class="composer">
+        <textarea id="desk-input" rows="2" maxlength="4000" placeholder="무엇이든 물어보세요"></textarea>
+        <button type="submit" class="primary send">전달</button>
+      </form>
+    </section>
+
+    <!-- 탭 2: 에이전트 채팅방 -->
+    <section id="tab-room" class="panel" role="tabpanel" hidden>
+      <div class="room-toolbar">
+        <span id="sync-note" class="sync-note">동기화 대기</span>
+        <div class="toolbar-actions">
+          <button id="clear-button" class="ghost" type="button">정리</button>
+          <button id="undo-button" class="ghost" type="button" hidden>되돌리기</button>
+        </div>
+      </div>
+
+      <div id="room-list" class="chat" aria-live="polite"></div>
+
+      <form id="room-form" class="composer room">
+        <div class="mode-row">
+          <div class="segmented" id="mode-toggle" role="radiogroup" aria-label="보내기 방식">
+            <button type="button" class="is-on" data-mode="single" role="radio" aria-checked="true">💬 1회 질문</button>
+            <button type="button" data-mode="meeting" role="radio" aria-checked="false">🤝 자동 회의</button>
+          </div>
+          <div class="pills" id="turns-pills" role="radiogroup" aria-label="회의 턴 수" hidden>
+            <button type="button" data-turns="4" class="is-on" role="radio" aria-checked="true">4턴</button>
+            <button type="button" data-turns="6" role="radio" aria-checked="false">6턴</button>
+            <button type="button" data-turns="8" role="radio" aria-checked="false">8턴</button>
+          </div>
+        </div>
+        <div class="segmented compact" id="room-target" role="radiogroup" aria-label="1회 질문 대상">
+          <button type="button" class="is-on" data-target="muse" role="radio" aria-checked="true">뮤즈</button>
+          <button type="button" data-target="pickle" role="radio" aria-checked="false">피클</button>
+        </div>
+        <textarea id="room-input" rows="2" maxlength="4000" placeholder="지시를 적고 보내면 뮤즈가 답해요"></textarea>
+        <button type="submit" class="primary send">보내기</button>
+      </form>
+    </section>
+  </main>
+</section>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
