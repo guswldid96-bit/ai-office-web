@@ -177,10 +177,11 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
+        const detail = data && data.detail ? ` (${data.detail})` : "";
         node.textContent =
           response.status === 403
             ? "이 계정은 허용 목록에 없어요."
-            : "로그인하지 못했어요. 다시 시도해 주세요.";
+            : "로그인하지 못했어요. 다시 시도해 주세요." + detail;
         return;
       }
       state.session = data.session_token;
